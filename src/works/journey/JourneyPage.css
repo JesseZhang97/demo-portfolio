@@ -1,0 +1,95 @@
+.journey {
+  position: relative;
+  min-height: 100svh;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.journey-canvas {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+}
+
+.journey-dom {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--margin);
+  pointer-events: none;
+}
+
+.journey-dom .work-top,
+.journey-dom .work-top a,
+.journey-seasons {
+  pointer-events: auto;
+}
+
+.journey-copy {
+  align-self: end;
+  max-width: 24rem;
+  margin-bottom: 2.2rem;
+}
+
+.journey-date {
+  color: var(--copper-soft);
+  margin-bottom: 0.8rem;
+}
+
+.journey-title {
+  font-size: clamp(2.6rem, 7vw, 5rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 45, "WONK" 0, "opsz" 72;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+}
+
+.journey-note {
+  margin-top: 1rem;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+  max-width: 18rem;
+}
+
+.journey-seasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.3rem;
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+}
+
+.journey-seasons button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: color-mix(in srgb, var(--paper) 55%, transparent);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 40, "WONK" 0, "opsz" 36;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.journey-seasons button:hover,
+.journey-seasons button:focus-visible,
+.journey-seasons button.is-on {
+  color: var(--paper);
+  border-bottom: 1px solid color-mix(in srgb, var(--copper) 70%, transparent);
+  padding-bottom: 0.06em;
+}
+
+.journey-hint {
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-copy {
+    animation: none;
+  }
+}

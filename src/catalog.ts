@@ -27,7 +27,7 @@ export const works: Work[] = [
     title: "Scroll brew",
     titleZh: "滚动冲煮",
     lede: "A scroll-driven coffee ritual in real time.",
-    status: "structure",
+    status: "ready",
   },
   {
     id: "story",
@@ -36,7 +36,7 @@ export const works: Work[] = [
     title: "Short play",
     titleZh: "互动短篇",
     lede: "An original playable narrative.",
-    status: "structure",
+    status: "ready",
   },
   {
     id: "raster",
@@ -45,7 +45,7 @@ export const works: Work[] = [
     title: "Raster lab",
     titleZh: "光栅实验室",
     lede: "ASCII, dither, and type as a playable piece.",
-    status: "structure",
+    status: "ready",
   },
   {
     id: "journey",
@@ -54,7 +54,7 @@ export const works: Work[] = [
     title: "Generated ride",
     titleZh: "生成旅程",
     lede: "A short 3D journey from a date or a riding season.",
-    status: "structure",
+    status: "ready",
   },
 ]
 

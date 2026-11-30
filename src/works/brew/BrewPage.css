@@ -1,0 +1,85 @@
+.brew {
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 500vh;
+}
+
+.brew-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.brew-canvas {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+}
+
+.brew-dom {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--margin);
+  pointer-events: none;
+}
+
+.brew-dom .work-top,
+.brew-dom .work-top a {
+  pointer-events: auto;
+}
+
+.brew-copy {
+  align-self: end;
+  justify-self: start;
+  max-width: 22rem;
+  margin-bottom: 2rem;
+  animation: brew-in var(--beat) var(--ease);
+}
+
+.brew-kicker {
+  color: var(--copper-soft);
+  margin-bottom: 0.8rem;
+}
+
+.brew-title {
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 45, "WONK" 0, "opsz" 72;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+}
+
+.brew-note {
+  margin-top: 1rem;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+  max-width: 18rem;
+}
+
+.brew-hint {
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+@keyframes brew-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.6rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brew {
+    min-height: 100svh;
+  }
+
+  .brew-copy {
+    animation: none;
+  }
+}

@@ -1,11 +1,34 @@
 import { lazy, Suspense } from "react"
 import { Route, Routes } from "react-router-dom"
 import { IndexPage } from "./pages/IndexPage"
-import { StubPage } from "./pages/StubPage"
 
 const TypeStagePage = lazy(() =>
   import("./works/type-stage/TypeStagePage").then((module) => ({
     default: module.TypeStagePage,
+  })),
+)
+
+const BrewPage = lazy(() =>
+  import("./works/brew/BrewPage").then((module) => ({
+    default: module.BrewPage,
+  })),
+)
+
+const StoryPage = lazy(() =>
+  import("./works/story/StoryPage").then((module) => ({
+    default: module.StoryPage,
+  })),
+)
+
+const RasterPage = lazy(() =>
+  import("./works/raster/RasterPage").then((module) => ({
+    default: module.RasterPage,
+  })),
+)
+
+const JourneyPage = lazy(() =>
+  import("./works/journey/JourneyPage").then((module) => ({
+    default: module.JourneyPage,
   })),
 )
 
@@ -19,10 +42,10 @@ export function App() {
       <Routes>
         <Route path="/" element={<IndexPage />} />
         <Route path="/type-stage" element={<TypeStagePage />} />
-        <Route path="/brew" element={<StubPage path="/brew" />} />
-        <Route path="/story" element={<StubPage path="/story" />} />
-        <Route path="/raster" element={<StubPage path="/raster" />} />
-        <Route path="/journey" element={<StubPage path="/journey" />} />
+        <Route path="/brew" element={<BrewPage />} />
+        <Route path="/story" element={<StoryPage />} />
+        <Route path="/raster" element={<RasterPage />} />
+        <Route path="/journey" element={<JourneyPage />} />
       </Routes>
     </Suspense>
   )
