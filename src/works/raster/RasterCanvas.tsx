@@ -4,6 +4,7 @@ import { useFBO } from "@react-three/drei"
 import {
   ACESFilmicToneMapping,
   Color,
+  LatheGeometry,
   MathUtils,
   PerspectiveCamera,
   Scene,
@@ -18,6 +19,13 @@ import { makeGlyphAtlas } from "./glyphAtlas"
 const ink = "#161310"
 const paper = "#efe6d8"
 const copper = "#b5683a"
+
+function makeLathe(pts: [number, number][], segments = 48) {
+  return new LatheGeometry(
+    pts.map(([x, y]) => new Vector2(x, y)),
+    segments,
+  )
+}
 
 const vertex = /* glsl */ `
   varying vec2 vUv;
@@ -102,6 +110,25 @@ const fragment = /* glsl */ `
 
 function StillLife() {
   const key = useRef<SpotLight>(null)
+  const bottle = useMemo(
+    () =>
+      makeLathe([
+        [0, 0],
+        [0.062, 0.008],
+        [0.08, 0.03],
+        [0.086, 0.1],
+        [0.084, 0.2],
+        [0.074, 0.28],
+        [0.05, 0.33],
+        [0.03, 0.37],
+        [0.024, 0.44],
+        [0.028, 0.485],
+        [0.016, 0.5],
+        [0, 0.5],
+      ]),
+    [],
+  )
+  useEffect(() => () => bottle.dispose(), [bottle])
 
   useFrame((_, delta) => {
     const raster = getRaster()
@@ -171,40 +198,33 @@ function StillLife() {
         <meshStandardMaterial color="#d9a078" roughness={0.3} metalness={0.7} />
       </mesh>
 
-      <group position={[0.3, 0, 0.08]}>
-        <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.07, 0.08, 0.3, 24]} />
-          <meshStandardMaterial color="#c98456" roughness={0.46} metalness={0.06} />
-        </mesh>
-        <mesh position={[0, 0.34, 0]} scale={[1, 0.72, 1]} castShadow>
-          <sphereGeometry args={[0.078, 24, 16]} />
-          <meshStandardMaterial color="#c98456" roughness={0.46} metalness={0.06} />
-        </mesh>
-        <mesh position={[0, 0.42, 0]} castShadow>
-          <cylinderGeometry args={[0.024, 0.036, 0.12, 16]} />
-          <meshStandardMaterial color="#d9a078" roughness={0.4} />
-        </mesh>
-      </group>
-
-      <mesh position={[0.52, 0.09, 0.24]} rotation={[0.35, 0.5, 0.12]} scale={[1, 0.7, 0.88]} castShadow>
-        <sphereGeometry args={[0.11, 24, 18]} />
-        <meshStandardMaterial color="#8a4e2c" roughness={0.62} />
+      <mesh position={[0.3, 0, 0.08]} castShadow receiveShadow geometry={bottle}>
+        <meshStandardMaterial color="#c98456" roughness={0.46} metalness={0.06} />
       </mesh>
 
-      <group position={[0.02, 0, -0.36]} rotation={[0, 0.32, 0]}>
-        <mesh position={[0, 0.07, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.4, 0.12, 0.26]} />
-          <meshStandardMaterial color="#2a241e" roughness={0.8} />
+      <mesh position={[0.53, 0.07, 0.23]} rotation={[0.55, 0.7, 0.18]} scale={[1.2, 0.48, 0.82]} castShadow>
+        <sphereGeometry args={[0.12, 24, 18]} />
+        <meshStandardMaterial color="#8a4e2c" roughness={0.68} />
+      </mesh>
+
+      <group position={[0.0, 0, -0.28]} rotation={[0, 0.28, 0]}>
+        <mesh position={[0, 0.055, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.42, 0.09, 0.28]} />
+          <meshStandardMaterial color="#6a5340" roughness={0.78} />
         </mesh>
-        <mesh position={[0.01, 0.132, 0.01]}>
-          <boxGeometry args={[0.38, 0.01, 0.24]} />
+        <mesh position={[-0.205, 0.055, 0]} castShadow>
+          <boxGeometry args={[0.012, 0.09, 0.28]} />
+          <meshStandardMaterial color="#4a3a2c" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.01, 0.105, 0.008]}>
+          <boxGeometry args={[0.39, 0.01, 0.25]} />
           <meshStandardMaterial color={paper} roughness={0.58} />
         </mesh>
       </group>
 
-      <mesh position={[0.06, 0.148, -0.34]} rotation={[-0.02, 0.55, 0]} castShadow>
-        <boxGeometry args={[0.24, 0.006, 0.2]} />
-        <meshStandardMaterial color={paper} roughness={0.55} />
+      <mesh position={[0.05, 0.122, -0.26]} rotation={[-0.02, 0.48, 0]} castShadow>
+        <boxGeometry args={[0.26, 0.006, 0.2]} />
+        <meshStandardMaterial color="#f3e9d8" roughness={0.52} />
       </mesh>
     </>
   )
