@@ -58,15 +58,15 @@ const LIGHT: Record<
     exposure: 1.16,
   },
   autumn: {
-    sun: copper,
-    fill: "#d9a078",
-    hemi: "#d9a078",
-    fog: "#1a1410",
-    ground: "#1e1814",
-    road: "#b5683a",
-    intensity: 46,
-    elevation: 2.4,
-    exposure: 1.14,
+    sun: "#d9a078",
+    fill: paper,
+    hemi: "#efe6d8",
+    fog: "#1c1612",
+    ground: "#2c241c",
+    road: "#d9a078",
+    intensity: 54,
+    elevation: 3.2,
+    exposure: 1.28,
   },
 }
 
@@ -216,8 +216,8 @@ export function JourneyScene({
     <group>
       <Sky season={season} />
       <SunDisc season={season} />
-      <hemisphereLight args={[light.hemi, ink, 0.5]} />
-      <ambientLight intensity={0.2} color={paper} />
+      <hemisphereLight args={[light.hemi, ink, season === "autumn" ? 0.72 : 0.5]} />
+      <ambientLight intensity={season === "autumn" ? 0.36 : 0.2} color={paper} />
       <spotLight
         ref={sun}
         position={[5, light.elevation, 3]}
@@ -237,7 +237,7 @@ export function JourneyScene({
       </mesh>
       <Hills seed={seasonSeed(season, year)} color={ink2} />
       <mesh geometry={shoulder} receiveShadow>
-        <meshStandardMaterial color="#2a241e" roughness={0.8} />
+        <meshStandardMaterial color="#3d342c" roughness={0.8} />
       </mesh>
       <mesh geometry={bed} position={[0, 0.02, 0]} receiveShadow>
         <meshStandardMaterial color={light.road} roughness={0.55} metalness={0.18} />

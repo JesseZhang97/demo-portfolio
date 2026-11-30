@@ -52,15 +52,16 @@ const fragment = /* glsl */ `
     float radial = smoothstep(13.5, 3.8, length(vWorld.xz));
     float grain = texture2D(uGrain, vWorld.xz * 0.18).r;
 
-    vec3 base = mix(uInk, uInk2, 0.4 + grain * 0.12);
-    float fadeBack = smoothstep(-6.5, -3.4, vWorld.z);
+    vec3 base = mix(mix(uInk, uInk2, 0.58), mix(uInk2, uCopper, 0.1), 0.2 + grain * 0.08);
+    float fadeBack = smoothstep(-6.5, 0.6, vWorld.z);
     lineAmt *= fadeBack;
     base = mix(base, mix(uPaper, uCopper, 0.32), pool * 0.78);
     vec3 col = mix(base, mix(uPaper, uCopper, 0.4), lineAmt * (0.13 + pool * 0.75));
     col = mix(col, mix(uPaper, uCopper, 0.22), apron * 0.2);
-    col = mix(mix(uInk2, uCopper, 0.2), col, fadeBack);
+    vec3 join = mix(uInk2, mix(uInk2, uCopper, 0.2), 0.65);
+    col = mix(join, col, fadeBack);
     col += (grain - 0.5) * 0.03;
-    col *= mix(mix(0.72, 1.0, radial), 1.0, 1.0 - fadeBack);
+    col *= mix(mix(0.78, 1.0, radial), 1.0, 1.0 - fadeBack);
     col *= 0.1 + 0.9 * uEnter;
     gl_FragColor = vec4(col, 1.0);
   }
@@ -129,9 +130,9 @@ export function StageFloor() {
           uniforms={uniforms}
         />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, 0]} receiveShadow>
-        <planeGeometry args={[40, 40]} />
-        <shadowMaterial transparent opacity={0.42} color="#100e0c" />
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, 3.8]} receiveShadow>
+        <planeGeometry args={[40, 9]} />
+        <shadowMaterial transparent opacity={0.28} color="#100e0c" />
       </mesh>
     </group>
   )

@@ -23,8 +23,7 @@ const liquor = "#3a2218"
 const tipHold = new Vector3()
 const mouthHold = new Vector3()
 const midHold = new Vector3()
-const dirHold = new Vector3()
-const upHold = new Vector3(0, 1, 0)
+const pourCurve = new QuadraticBezierCurve3(new Vector3(), new Vector3(), new Vector3())
 
 function lathe(pts: [number, number][], segments = 64) {
   return new LatheGeometry(
@@ -188,56 +187,70 @@ function Kettle() {
     const retreat = range(0.66, 0.82, p)
     const pouring = Math.max(bloom, pour)
     if (!group.current) return
-    const x = MathUtils.lerp(0.92, 0.28, Math.max(enter, pouring * 0.2) * (1 - retreat * 0.85))
-    const y = 1.22 + enter * 0.08 - retreat * 0.05
+    // Lift and step in so the spout stays above the rim while pouring.
+    // A low tip makes any aim at the bed cross the right wall of the cone.
+    const lift = Math.max(enter, pouring) * (1 - retreat * 0.85)
+    const x = MathUtils.lerp(0.92, 0.50, lift)
+    const y = MathUtils.lerp(1.22, 1.48, lift) - retreat * 0.05
     group.current.visible = retreat < 0.97
     group.current.position.set(x, y, 0.04)
-    group.current.rotation.z = pouring * -0.62
+    // After the inner Y flip, +Z tilt lowers the spout toward the dripper.
+    group.current.rotation.z = pouring * 0.28
 
     if (stream.current) {
       const on = pouring
       stream.current.visible = on > 0.12
       if (on > 0.12) {
         group.current.updateMatrixWorld(true)
-        tipHold.set(0.42, 0.05, 0)
-        mouthHold.set(0, 1.08, 0)
         group.current.parent?.updateMatrixWorld(true)
+        // Work in the inner (flipped) space so the tube stays parented to the spout.
+        const space = stream.current.parent
+        space?.updateMatrixWorld(true)
+        tipHold.set(0.42, 0.06, 0)
+        space?.localToWorld(tipHold)
+        mouthHold.set(0, 1.06, 0)
         group.current.parent?.localToWorld(mouthHold)
-        group.current.worldToLocal(mouthHold)
-        midHold.copy(tipHold).lerp(mouthHold, 0.5)
-        stream.current.position.copy(midHold)
-        dirHold.copy(mouthHold).sub(tipHold)
-        const len = Math.max(0.08, dirHold.length())
-        stream.current.scale.set(1, len / 0.7, 1)
-        stream.current.quaternion.setFromUnitVectors(upHold, dirHold.normalize())
+        midHold.lerpVectors(tipHold, mouthHold, 0.55)
+        midHold.y -= 0.045 * Math.min(1, on)
+        space?.worldToLocal(tipHold)
+        space?.worldToLocal(mouthHold)
+        space?.worldToLocal(midHold)
+        pourCurve.v0.copy(tipHold)
+        pourCurve.v1.copy(midHold)
+        pourCurve.v2.copy(mouthHold)
+        const next = new TubeGeometry(pourCurve, 24, 0.0055, 8, false)
+        const prev = stream.current.geometry
+        stream.current.geometry = next
+        prev.dispose()
         const mat = stream.current.material as MeshStandardMaterial
-        mat.opacity = 0.5 + on * 0.4
+        mat.opacity = 0.58 + on * 0.35
       }
     }
   })
 
   return (
     <group ref={group} position={[0.92, 1.22, 0.04]}>
-      <mesh geometry={body} castShadow>
-        <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
-      </mesh>
-      <mesh geometry={spout} castShadow>
-        <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
-      </mesh>
-      <mesh position={[-0.15, 0.2, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]}>
-        <torusGeometry args={[0.11, 0.013, 10, 24, Math.PI * 1.05]} />
-        <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
-      </mesh>
-      <mesh ref={stream} visible={false}>
-        <cylinderGeometry args={[0.0045, 0.007, 0.7, 10]} />
-        <meshStandardMaterial
-          color="#d9a078"
-          transparent
-          opacity={0.7}
-          roughness={0.18}
-          depthWrite={false}
-        />
-      </mesh>
+      <group rotation={[0, Math.PI, 0]}>
+        <mesh geometry={body} castShadow>
+          <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
+        </mesh>
+        <mesh geometry={spout} castShadow>
+          <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
+        </mesh>
+        <mesh position={[-0.15, 0.2, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.11, 0.013, 10, 24, Math.PI * 1.05]} />
+          <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
+        </mesh>
+        <mesh ref={stream} visible={false} frustumCulled={false}>
+          <meshStandardMaterial
+            color="#d9a078"
+            transparent
+            opacity={0.7}
+            roughness={0.18}
+            depthWrite={false}
+          />
+        </mesh>
+      </group>
     </group>
   )
 }
@@ -270,13 +283,14 @@ export function BrewScene({ reducedMotion }: { reducedMotion: boolean }) {
 
   useFrame(({ camera }, delta) => {
     const p = reducedMotion ? 0.5 : getBrew()
+    const keepKettle = range(0.04, 0.18, p) * (1 - range(0.66, 0.88, p))
     const x = MathUtils.lerp(0.85, 0.2, p)
-    const y = MathUtils.lerp(1.45, 0.92, p)
-    const z = MathUtils.lerp(3.55, 2.45, p)
+    const y = MathUtils.lerp(1.45, 0.92, p) + keepKettle * 0.22
+    const z = MathUtils.lerp(3.55, 2.45, p) + keepKettle * 0.20
     camera.position.x = MathUtils.damp(camera.position.x, x, 2.2, delta)
     camera.position.y = MathUtils.damp(camera.position.y, y, 2.2, delta)
     camera.position.z = MathUtils.damp(camera.position.z, z, 2.2, delta)
-    camera.lookAt(0.12, 0.72 - p * 0.12, 0)
+    camera.lookAt(0.12, 0.72 - p * 0.12 + keepKettle * 0.26, 0)
     if (rig.current && !reducedMotion) {
       rig.current.rotation.y = MathUtils.damp(
         rig.current.rotation.y,

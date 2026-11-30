@@ -21,12 +21,12 @@ export function JourneyCanvas({
       camera={{ fov: 30, position: [1.2, 1.9, 9], near: 0.1, far: 80 }}
       onCreated={({ gl }) => {
         gl.toneMapping = ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.14
+        gl.toneMappingExposure = 1.22
         gl.outputColorSpace = SRGBColorSpace
       }}
     >
       <color attach="background" args={["#161310"]} />
-      <fog attach="fog" args={["#1a1410", 16, 58]} />
+      <fog attach="fog" args={["#1c1612", 20, 64]} />
       <JourneyScene season={season} year={year} reducedMotion={reducedMotion} />
     </Canvas>
   )
