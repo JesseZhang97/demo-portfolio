@@ -1,0 +1,32 @@
+.stub {
+  min-height: 100svh;
+  padding: var(--margin);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.stub .label a {
+  text-decoration: none;
+}
+
+.stub .label a:hover {
+  color: var(--copper);
+}
+
+.stub-title {
+  margin-top: 18vh;
+  font-size: clamp(3.5rem, 12vw, 8rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 45, "WONK" 0, "opsz" 144;
+}
+
+.stub-zh {
+  margin-top: 0.75rem;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.stub-note {
+  margin-top: 2rem;
+  max-width: 22rem;
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}

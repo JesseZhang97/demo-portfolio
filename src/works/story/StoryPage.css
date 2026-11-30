@@ -1,0 +1,112 @@
+.story {
+  position: relative;
+  min-height: 100svh;
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+  cursor: none;
+}
+
+.story-canvas {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+}
+
+.story-dom {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--margin);
+  pointer-events: none;
+}
+
+.story-dom .work-top,
+.story-dom .work-top a,
+.story-fork,
+.story-again {
+  pointer-events: auto;
+}
+
+.story-copy {
+  align-self: end;
+  max-width: 22rem;
+  margin-bottom: 2.2rem;
+  animation: story-in var(--beat) var(--ease);
+}
+
+.story-kicker {
+  color: var(--copper-soft);
+  margin-bottom: 0.8rem;
+}
+
+.story-title {
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 45, "WONK" 0, "opsz" 72;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+}
+
+.story-note {
+  margin-top: 1rem;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+  max-width: 18rem;
+}
+
+.story-fork {
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 1.4rem;
+}
+
+.story-choice {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 40, "WONK" 0, "opsz" 36;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--copper) 70%, transparent);
+  padding-bottom: 0.08em;
+}
+
+.story-choice:hover,
+.story-choice:focus-visible {
+  color: var(--copper-soft);
+  border-bottom-color: var(--copper-soft);
+}
+
+.story-again {
+  margin-top: 1.4rem;
+  font-size: 1rem;
+}
+
+.story-hint {
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.6rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-copy {
+    animation: none;
+  }
+}

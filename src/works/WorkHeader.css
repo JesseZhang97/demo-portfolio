@@ -1,0 +1,25 @@
+.work-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  pointer-events: none;
+}
+
+.work-top a,
+.work-top .label {
+  pointer-events: auto;
+}
+
+.work-top a {
+  text-decoration: none;
+}
+
+.work-top a:hover,
+.work-top a:focus-visible {
+  color: var(--copper-soft);
+}
+
+.work-zh {
+  color: color-mix(in srgb, var(--paper) 55%, transparent);
+}
