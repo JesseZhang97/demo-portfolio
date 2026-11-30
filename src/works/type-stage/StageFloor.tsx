@@ -49,20 +49,18 @@ const fragment = /* glsl */ `
     float majorX = gridLine(vWorld.x, 3.2, 0.01);
     float lineAmt = clamp(lead * 0.16 + column * 0.1 + majorZ * 0.4 + majorX * 0.3, 0.0, 1.0);
     float apron = 1.0 - smoothstep(0.0, 0.045, abs(vWorld.z - 3.35));
-    float cove = exp(-pow(vWorld.z + 8.6, 2.0) * 0.18);
     float radial = smoothstep(13.5, 3.8, length(vWorld.xz));
     float grain = texture2D(uGrain, vWorld.xz * 0.18).r;
 
     vec3 base = mix(uInk, uInk2, 0.4 + grain * 0.12);
-    float fadeBack = smoothstep(-8.2, -6.0, vWorld.z);
+    float fadeBack = smoothstep(-6.5, -3.4, vWorld.z);
     lineAmt *= fadeBack;
     base = mix(base, mix(uPaper, uCopper, 0.32), pool * 0.78);
-    base = mix(base, mix(uInk2, uCopper, 0.28), cove * 0.55);
     vec3 col = mix(base, mix(uPaper, uCopper, 0.4), lineAmt * (0.13 + pool * 0.75));
     col = mix(col, mix(uPaper, uCopper, 0.22), apron * 0.2);
-    col = mix(mix(uInk2, uCopper, 0.16), col, fadeBack);
+    col = mix(mix(uInk2, uCopper, 0.2), col, fadeBack);
     col += (grain - 0.5) * 0.03;
-    col *= mix(0.72, 1.0, radial);
+    col *= mix(mix(0.72, 1.0, radial), 1.0, 1.0 - fadeBack);
     col *= 0.1 + 0.9 * uEnter;
     gl_FragColor = vec4(col, 1.0);
   }
