@@ -1,4 +1,7 @@
 import { Canvas } from "@react-three/fiber"
+import { ACESFilmicToneMapping, SRGBColorSpace } from "three"
+import { Cyclorama } from "./Cyclorama"
+import { FollowSpot } from "./FollowSpot"
 import { StageFloor } from "./StageFloor"
 import { StageRig } from "./StageRig"
 import { WordPlates } from "./WordPlates"
@@ -9,28 +12,36 @@ export function StageCanvas({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <Canvas
       className="stage-canvas"
+      shadows
       dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-      camera={{ fov: 28, position: [0, 2.15, 6.4], near: 0.1, far: 40 }}
+      gl={{
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      }}
+      camera={{ fov: 32, position: [0, 1.82, 6.9], near: 0.1, far: 48 }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = ACESFilmicToneMapping
+        gl.toneMappingExposure = 1.08
+        gl.outputColorSpace = SRGBColorSpace
+      }}
     >
       <color attach="background" args={["#161310"]} />
-      <fog attach="fog" args={["#161310", 8, 18]} />
-      <ambientLight intensity={0.28} color="#efe6d8" />
+      <fog attach="fog" args={["#161310", 11, 24]} />
+      <hemisphereLight args={["#b9b0a2", "#161310", 0.32]} />
+      <ambientLight intensity={0.1} color="#efe6d8" />
       <spotLight
-        position={[2.8, 6.2, 4.2]}
-        angle={0.55}
-        penumbra={0.85}
-        intensity={2.1}
-        color="#efe6d8"
-      />
-      <spotLight
-        position={[-3.5, 3.2, 2.4]}
-        angle={0.7}
+        position={[-4.2, 3.4, 2.8]}
+        angle={0.8}
         penumbra={1}
-        intensity={0.7}
+        intensity={4.2}
         color="#b5683a"
+        distance={18}
+        decay={1.8}
       />
+      <FollowSpot reducedMotion={reducedMotion} />
       <StageRig reducedMotion={reducedMotion}>
+        <Cyclorama />
         <StageFloor />
         <WordPlates ids={[...WORD_IDS]} />
       </StageRig>
