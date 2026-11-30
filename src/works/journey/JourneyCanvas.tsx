@@ -26,7 +26,7 @@ export function JourneyCanvas({
       }}
     >
       <color attach="background" args={["#161310"]} />
-      <fog attach="fog" args={["#1c1612", 20, 64]} />
+      <fog attach="fog" args={["#1c1612", 14, 58]} />
       <JourneyScene season={season} year={year} reducedMotion={reducedMotion} />
     </Canvas>
   )

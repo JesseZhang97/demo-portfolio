@@ -6,8 +6,8 @@ import { getFocus } from "./focusBus"
 import { getPlate } from "./plateBus"
 import { getPointer } from "./pointerBus"
 
-export const WALL_Z = -9.2
-export const COVE_R = 2.6
+export const WALL_Z = -12.0
+export const COVE_R = 5.5
 
 const wallVertex = /* glsl */ `
   varying vec3 vWorld;
@@ -26,6 +26,7 @@ const wallFragment = /* glsl */ `
   uniform vec3 uCopper;
   uniform vec3 uWash;
   uniform float uEnter;
+  uniform float uHold;
   uniform float uCoveR;
 
   float hash(vec2 p) {
@@ -36,10 +37,11 @@ const wallFragment = /* glsl */ `
     float h = max(vWorld.y, 0.0);
     float vertical = smoothstep(0.0, 11.0, h);
     vec3 col = mix(uInk2, uInk, vertical);
-    float foot = exp(-h * h * 0.16);
-    col = mix(col, mix(uInk2, uCopper, 0.2), foot * 0.65);
     float d = length(vWorld.xy - uWash.xy);
     float wash = exp(-d * d * 0.09) * uWash.z;
+    float foot = exp(-h * h * 0.16);
+    float footAmt = foot * 0.65 * mix(0.08, 1.0, clamp(wash * 2.2 + (1.0 - uHold) * 0.92, 0.0, 1.0));
+    col = mix(col, mix(uInk2, uCopper, 0.2), footAmt);
     col = mix(col, mix(uPaper, uCopper, 0.48), wash * 1.15);
     float grain = hash(floor(gl_FragCoord.xy));
     col += (grain - 0.5) * 0.018;
@@ -55,12 +57,12 @@ const coveVertex = /* glsl */ `
   void main() {
     float v = position.y + 0.5;
     float theta = clamp(v, 0.0, 1.0) * 1.57079632679;
-    float radius = 2.6;
-    float wallZ = -9.2;
+    float radius = 5.5;
+    float wallZ = -12.0;
     vec3 p = vec3(
       position.x,
-      radius * (1.0 - cos(theta)),
-      wallZ + 0.04 + radius * (1.0 - sin(theta))
+      radius * (1.0 - cos(theta)) - 0.03,
+      wallZ + radius * (1.0 - sin(theta))
     );
     vec4 world = modelMatrix * vec4(p, 1.0);
     vWorld = world.xyz;
@@ -78,6 +80,7 @@ const coveFragment = /* glsl */ `
   uniform vec3 uCopper;
   uniform vec3 uWash;
   uniform float uEnter;
+  uniform float uHold;
   uniform float uCoveR;
 
   float hash(vec2 p) {
@@ -88,10 +91,11 @@ const coveFragment = /* glsl */ `
     float h = max(vWorld.y, 0.0);
     float vertical = smoothstep(0.0, 11.0, h);
     vec3 col = mix(uInk2, uInk, vertical);
-    float foot = exp(-h * h * 0.16);
-    col = mix(col, mix(uInk2, uCopper, 0.2), foot * 0.65);
     float d = length(vWorld.xy - uWash.xy);
     float wash = exp(-d * d * 0.09) * uWash.z;
+    float foot = exp(-h * h * 0.16);
+    float footAmt = foot * 0.65 * mix(0.08, 1.0, clamp(wash * 2.2 + (1.0 - uHold) * 0.92, 0.0, 1.0));
+    col = mix(col, mix(uInk2, uCopper, 0.2), footAmt);
     col = mix(col, mix(uPaper, uCopper, 0.48), wash * 1.15);
     float grain = hash(floor(gl_FragCoord.xy));
     col += (grain - 0.5) * 0.018;
@@ -111,6 +115,7 @@ export function Cyclorama() {
       uCopper: { value: new Color("#b5683a") },
       uWash: { value: new Vector3(0, 1.4, 0) },
       uEnter: { value: 0 },
+      uHold: { value: 0 },
       uCoveR: { value: COVE_R },
       uWallZ: { value: WALL_Z },
     }),
@@ -134,6 +139,7 @@ export function Cyclorama() {
       wash.y += (targetY - wash.y) * damp
       wash.z += (targetZ - wash.z) * Math.min(1, 3.2 * delta)
       mat.uniforms.uEnter.value = enter
+      mat.uniforms.uHold.value += ((focus.held ? 1 : 0) - mat.uniforms.uHold.value) * damp
     }
   })
 
@@ -148,7 +154,7 @@ export function Cyclorama() {
           uniforms={uniforms}
         />
       </mesh>
-      <mesh position={[0, 0.012, 0]} frustumCulled={false}>
+      <mesh position={[0, 0, 0]} frustumCulled={false}>
         <planeGeometry args={[48, 1, 1, 64]} />
         <shaderMaterial
           ref={coveMat}

@@ -30,6 +30,7 @@ const fragment = /* glsl */ `
   uniform vec3 uPaper;
   uniform vec3 uCopper;
   uniform vec3 uLight;
+  uniform vec3 uWash;
   uniform float uHold;
   uniform float uEnter;
   uniform sampler2D uGrain;
@@ -53,13 +54,16 @@ const fragment = /* glsl */ `
     float grain = texture2D(uGrain, vWorld.xz * 0.18).r;
 
     vec3 base = mix(mix(uInk, uInk2, 0.58), mix(uInk2, uCopper, 0.1), 0.2 + grain * 0.08);
-    float fadeBack = smoothstep(-6.5, 0.6, vWorld.z);
+    float fadeBack = smoothstep(-6.6, 0.8, vWorld.z);
     lineAmt *= fadeBack;
     base = mix(base, mix(uPaper, uCopper, 0.32), pool * 0.78);
     vec3 col = mix(base, mix(uPaper, uCopper, 0.4), lineAmt * (0.13 + pool * 0.75));
     col = mix(col, mix(uPaper, uCopper, 0.22), apron * 0.2);
-    vec3 join = mix(uInk2, mix(uInk2, uCopper, 0.2), 0.65);
+    float joinWarmth = mix(0.65, mix(0.08, 0.5, smoothstep(0.04, 0.35, pool)), uHold);
+    vec3 join = mix(uInk2, mix(uInk2, uCopper, 0.2), joinWarmth);
     col = mix(join, col, fadeBack);
+    float wallWash = exp(-dot(vWorld.xy - uWash.xy, vWorld.xy - uWash.xy) * 0.09) * uWash.z;
+    col = mix(col, mix(uPaper, uCopper, 0.48), wallWash * 1.15 * (1.0 - fadeBack));
     col += (grain - 0.5) * 0.03;
     col *= mix(mix(0.78, 1.0, radial), 1.0, 1.0 - fadeBack);
     col *= 0.1 + 0.9 * uEnter;
@@ -96,6 +100,7 @@ export function StageFloor() {
       uPaper: { value: new Color("#efe6d8") },
       uCopper: { value: new Color("#b5683a") },
       uLight: { value: new Vector3(0, 0, 1.1) },
+      uWash: { value: new Vector3(0, 1.4, 0) },
       uHold: { value: 0 },
       uEnter: { value: 0 },
       uGrain: { value: grainTexture() },
@@ -115,6 +120,14 @@ export function StageFloor() {
     const damp = Math.min(1, 3.6 * delta)
     light.x += (targetX - light.x) * damp
     light.z += (targetZ - light.z) * damp
+    const wash = mat.uniforms.uWash.value as Vector3
+    const washX = plate ? plate.x : pointer.inside ? pointer.nx * 2.6 : -1.35
+    const washY = plate ? plate.y + 0.55 : pointer.inside ? 1.5 + pointer.ny * 0.4 : 1.55
+    const washZ =
+      (focus.held ? 0.62 : focus.id ? 0.4 : pointer.inside ? 0.22 : 0.16) * getEnter()
+    wash.x += (washX - wash.x) * damp
+    wash.y += (washY - wash.y) * damp
+    wash.z += (washZ - wash.z) * Math.min(1, 3.2 * delta)
     mat.uniforms.uHold.value += ((focus.held ? 1 : 0) - mat.uniforms.uHold.value) * damp
     mat.uniforms.uEnter.value = getEnter()
   })

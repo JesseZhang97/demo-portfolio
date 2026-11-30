@@ -8,7 +8,6 @@ import { seasonSeed, type SeasonId } from "./seasons"
 const paper = "#efe6d8"
 const copper = "#b5683a"
 const ink = "#161310"
-const ink2 = "#221e1a"
 
 const LIGHT: Record<
   SeasonId,
@@ -76,13 +75,14 @@ function Sky({ season }: { season: SeasonId }) {
     () => ({
       uTop: { value: new Color(ink) },
       uHorizon: { value: new Color(light.fill) },
+      uSun: { value: new Color(light.sun) },
+      uSunDir: { value: new Vector3(6.5, light.elevation - 0.4, -28).normalize() },
     }),
-    // refresh when season changes by remounting via key
-    [light.fill],
+    [light.fill, light.sun, light.elevation],
   )
   return (
-    <mesh position={[0, 0, -20]} frustumCulled={false}>
-      <sphereGeometry args={[70, 32, 16]} />
+    <mesh frustumCulled={false}>
+      <sphereGeometry args={[400, 32, 16]} />
       <shaderMaterial
         side={2}
         depthWrite={false}
@@ -98,9 +98,17 @@ function Sky({ season }: { season: SeasonId }) {
           varying vec3 vPos;
           uniform vec3 uTop;
           uniform vec3 uHorizon;
+          uniform vec3 uSun;
+          uniform vec3 uSunDir;
           void main() {
-            float h = normalize(vPos).y;
-            vec3 col = mix(uHorizon, uTop, smoothstep(-0.05, 0.55, h));
+            vec3 dir = normalize(vPos);
+            float h = dir.y;
+            vec3 mid = mix(uHorizon, uTop, 0.42);
+            vec3 col = mix(uHorizon, mid, smoothstep(-0.12, 0.18, h));
+            col = mix(col, uTop, smoothstep(0.12, 0.82, h));
+            float glow = pow(max(0.0, dot(dir, uSunDir)), 28.0);
+            float haze = pow(max(0.0, dot(dir, uSunDir)), 4.0);
+            col = mix(col, mix(uSun, uHorizon, 0.35), glow * 0.7 + haze * 0.16);
             gl_FragColor = vec4(col, 1.0);
           }
         `}
@@ -128,13 +136,18 @@ function Hills({ seed, color }: { seed: number; color: string }) {
       x ^= x + Math.imul(x ^ (x >>> 7), 61 | x)
       return ((x ^ (x >>> 14)) >>> 0) / 4294967296
     }
-    return Array.from({ length: 18 }, (_, i) => {
+    return Array.from({ length: 22 }, (_, i) => {
       const side = i % 2 === 0 ? -1 : 1
+      const near = i < 8
+      const r = near ? 2.4 + rand() * 2.6 : 4.2 + rand() * 5.2
       return {
-        x: side * (6 + rand() * 14),
-        z: -4 - rand() * 55,
-        r: 2.8 + rand() * 4.5,
-        h: 0.7 + rand() * 1.8,
+        x: side * ((near ? 8.2 : 6.5) + rand() * (near ? 7 : 16)),
+        z: near ? -10 - rand() * 10 : -24 - rand() * 42,
+        r,
+        h: near ? 0.22 + rand() * 0.38 : 0.4 + rand() * 1.05,
+        sx: 0.85 + rand() * 1.0,
+        sz: 1.2 + rand() * (near ? 1.1 : 1.6),
+        rot: rand() * Math.PI,
       }
     })
   }, [seed])
@@ -145,11 +158,12 @@ function Hills({ seed, color }: { seed: number; color: string }) {
         <mesh
           key={i}
           position={[hill.x, 0, hill.z]}
-          scale={[1, hill.h / hill.r, 1]}
+          rotation={[0, hill.rot, 0]}
+          scale={[hill.sx, hill.h / hill.r, hill.sz]}
           receiveShadow
         >
           <sphereGeometry args={[hill.r, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
-          <meshStandardMaterial color={color} roughness={0.92} metalness={0.04} />
+          <meshStandardMaterial color={color} roughness={0.9} metalness={0.02} envMapIntensity={0} />
         </mesh>
       ))}
     </group>
@@ -235,7 +249,7 @@ export function JourneyScene({
         <planeGeometry args={[90, 100]} />
         <meshStandardMaterial color={light.ground} roughness={0.95} metalness={0.03} />
       </mesh>
-      <Hills seed={seasonSeed(season, year)} color={ink2} />
+      <Hills seed={seasonSeed(season, year)} color={light.ground} />
       <mesh geometry={shoulder} receiveShadow>
         <meshStandardMaterial color="#3d342c" roughness={0.8} />
       </mesh>
