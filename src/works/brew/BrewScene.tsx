@@ -259,7 +259,7 @@ function Studio() {
   const uniforms = useMemo(
     () => ({
       uInk: { value: new Color(ink) },
-      uFoot: { value: new Color(ink2) },
+      uFoot: { value: new Color("#2c241c") },
     }),
     [],
   )
@@ -283,7 +283,7 @@ function Studio() {
           uniform vec3 uFoot;
           void main() {
             float h = normalize(vPos).y;
-            vec3 col = mix(uFoot, uInk, smoothstep(-0.15, 0.55, h));
+            vec3 col = mix(uFoot, uInk, smoothstep(-0.35, 0.62, h));
             gl_FragColor = vec4(col, 1.0);
           }
         `}
@@ -297,7 +297,7 @@ function Table() {
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <circleGeometry args={[5, 64]} />
-        <meshStandardMaterial color={ink} roughness={0.88} metalness={0.04} />
+        <meshStandardMaterial color="#1a1612" roughness={0.88} metalness={0.04} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.01, 0]} receiveShadow>
         <circleGeometry args={[1.65, 64]} />
@@ -340,8 +340,8 @@ export function BrewScene({ reducedMotion }: { reducedMotion: boolean }) {
 
   return (
     <>
-      <hemisphereLight args={["#efe6d8", "#161310", 0.42]} />
-      <ambientLight intensity={0.18} color={paper} />
+      <hemisphereLight args={["#efe6d8", "#1a1612", 0.55]} />
+      <ambientLight intensity={0.24} color={paper} />
       <spotLight
         position={[2.0, 4.4, 3.0]}
         angle={0.55}
