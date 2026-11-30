@@ -237,8 +237,8 @@ function Kettle() {
         <mesh geometry={spout} castShadow>
           <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
         </mesh>
-        <mesh position={[-0.15, 0.2, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]}>
-          <torusGeometry args={[0.11, 0.013, 10, 24, Math.PI * 1.05]} />
+        <mesh position={[-0.18, 0.2, 0]} rotation={[Math.PI / 2, 0.55, Math.PI / 2]}>
+          <torusGeometry args={[0.175, 0.016, 12, 28, Math.PI * 1.28]} />
           <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
         </mesh>
         <mesh ref={stream} visible={false} frustumCulled={false}>
@@ -252,6 +252,43 @@ function Kettle() {
         </mesh>
       </group>
     </group>
+  )
+}
+
+function Studio() {
+  const uniforms = useMemo(
+    () => ({
+      uInk: { value: new Color(ink) },
+      uFoot: { value: new Color(ink2) },
+    }),
+    [],
+  )
+  return (
+    <mesh frustumCulled={false}>
+      <sphereGeometry args={[22, 32, 16]} />
+      <shaderMaterial
+        side={2}
+        depthWrite={false}
+        uniforms={uniforms}
+        vertexShader={`
+          varying vec3 vPos;
+          void main() {
+            vPos = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `}
+        fragmentShader={`
+          varying vec3 vPos;
+          uniform vec3 uInk;
+          uniform vec3 uFoot;
+          void main() {
+            float h = normalize(vPos).y;
+            vec3 col = mix(uFoot, uInk, smoothstep(-0.15, 0.55, h));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `}
+      />
+    </mesh>
   )
 }
 
@@ -324,6 +361,7 @@ export function BrewScene({ reducedMotion }: { reducedMotion: boolean }) {
         color={copper}
       />
       <pointLight position={[0.2, 1.6, 0.8]} intensity={4} color="#d9a078" distance={5} />
+      <Studio />
       <group ref={rig}>
         <Table />
         <Carafe />

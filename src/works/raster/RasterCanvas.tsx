@@ -140,47 +140,71 @@ function StillLife() {
 
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
         <circleGeometry args={[4.4, 64]} />
-        <meshStandardMaterial color={ink} roughness={0.9} metalness={0.04} />
+        <meshStandardMaterial color="#1a1612" roughness={0.9} metalness={0.04} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.008, 0]} receiveShadow>
-        <ringGeometry args={[0.3, 1.6, 64]} />
+        <circleGeometry args={[1.15, 64]} />
         <meshStandardMaterial color="#221e1a" roughness={0.72} />
       </mesh>
 
-      <mesh position={[-0.42, 0.2, 0.12]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.2, 0.18, 0.4, 32]} />
-        <meshStandardMaterial color={paper} roughness={0.5} metalness={0.04} />
-      </mesh>
-      <mesh position={[-0.42, 0.4, 0.12]} rotation-x={Math.PI / 2} castShadow>
-        <torusGeometry args={[0.2, 0.02, 10, 32]} />
-        <meshStandardMaterial color={paper} roughness={0.45} />
-      </mesh>
+      <group position={[-0.46, 0, 0.1]}>
+        <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.17, 0.15, 0.3, 32, 1, true]} />
+          <meshStandardMaterial color={paper} roughness={0.48} metalness={0.04} side={2} />
+        </mesh>
+        <mesh position={[0, 0.012, 0]} rotation-x={-Math.PI / 2} receiveShadow>
+          <circleGeometry args={[0.15, 32]} />
+          <meshStandardMaterial color="#d9cbb8" roughness={0.52} />
+        </mesh>
+        <mesh position={[0, 0.31, 0]} rotation-x={Math.PI / 2} castShadow>
+          <torusGeometry args={[0.17, 0.016, 10, 32]} />
+          <meshStandardMaterial color={paper} roughness={0.42} />
+        </mesh>
+      </group>
 
-      <mesh position={[0.35, 0.045, 0.15]} rotation-x={-Math.PI / 2} receiveShadow>
-        <circleGeometry args={[0.38, 40]} />
+      <mesh position={[0.38, 0.03, 0.16]} rotation-x={-Math.PI / 2} receiveShadow>
+        <circleGeometry args={[0.36, 40]} />
         <meshStandardMaterial color={copper} roughness={0.28} metalness={0.8} />
       </mesh>
-      <mesh position={[0.35, 0.07, 0.15]} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[0.3, 0.38, 40]} />
+      <mesh position={[0.38, 0.055, 0.16]} rotation-x={-Math.PI / 2}>
+        <ringGeometry args={[0.28, 0.36, 40]} />
         <meshStandardMaterial color="#d9a078" roughness={0.3} metalness={0.7} />
       </mesh>
 
-      <mesh position={[0.28, 0.2, 0.08]} rotation={[0.2, 0.4, 0.15]} castShadow>
-        <sphereGeometry args={[0.16, 32, 24]} />
-        <meshStandardMaterial color="#c98456" roughness={0.55} metalness={0.08} />
-      </mesh>
-      <mesh position={[0.46, 0.14, 0.22]} rotation={[0.1, -0.3, 0.2]} castShadow>
-        <sphereGeometry args={[0.1, 24, 18]} />
-        <meshStandardMaterial color="#8a4e2c" roughness={0.6} />
+      <group position={[0.3, 0, 0.08]}>
+        <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.07, 0.08, 0.3, 24]} />
+          <meshStandardMaterial color="#c98456" roughness={0.46} metalness={0.06} />
+        </mesh>
+        <mesh position={[0, 0.34, 0]} scale={[1, 0.72, 1]} castShadow>
+          <sphereGeometry args={[0.078, 24, 16]} />
+          <meshStandardMaterial color="#c98456" roughness={0.46} metalness={0.06} />
+        </mesh>
+        <mesh position={[0, 0.42, 0]} castShadow>
+          <cylinderGeometry args={[0.024, 0.036, 0.12, 16]} />
+          <meshStandardMaterial color="#d9a078" roughness={0.4} />
+        </mesh>
+      </group>
+
+      <mesh position={[0.52, 0.09, 0.24]} rotation={[0.35, 0.5, 0.12]} scale={[1, 0.7, 0.88]} castShadow>
+        <sphereGeometry args={[0.11, 24, 18]} />
+        <meshStandardMaterial color="#8a4e2c" roughness={0.62} />
       </mesh>
 
-      <mesh position={[0.05, 0.09, -0.35]} rotation={[0, 0.3, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.42, 0.14, 0.28]} />
-        <meshStandardMaterial color="#2a241e" roughness={0.8} />
-      </mesh>
-      <mesh position={[0.05, 0.165, -0.35]} rotation={[0, 0.3, 0]}>
-        <boxGeometry args={[0.42, 0.012, 0.28]} />
-        <meshStandardMaterial color={paper} roughness={0.6} />
+      <group position={[0.02, 0, -0.36]} rotation={[0, 0.32, 0]}>
+        <mesh position={[0, 0.07, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.4, 0.12, 0.26]} />
+          <meshStandardMaterial color="#2a241e" roughness={0.8} />
+        </mesh>
+        <mesh position={[0.01, 0.132, 0.01]}>
+          <boxGeometry args={[0.38, 0.01, 0.24]} />
+          <meshStandardMaterial color={paper} roughness={0.58} />
+        </mesh>
+      </group>
+
+      <mesh position={[0.06, 0.148, -0.34]} rotation={[-0.02, 0.55, 0]} castShadow>
+        <boxGeometry args={[0.24, 0.006, 0.2]} />
+        <meshStandardMaterial color={paper} roughness={0.55} />
       </mesh>
     </>
   )

@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react"
 import { Canvas, useFrame } from "@react-three/fiber"
 import {
   ACESFilmicToneMapping,
+  Color,
   Group,
   MathUtils,
   ShaderMaterial,
@@ -30,7 +31,7 @@ const floorFrag = /* glsl */ `
   uniform vec3 uPool;
   uniform float uTight;
   void main() {
-    vec3 inkC = vec3(0.086, 0.075, 0.063);
+    vec3 inkC = vec3(0.102, 0.086, 0.071);
     vec3 ink2 = vec3(0.133, 0.118, 0.102);
     vec3 copperC = vec3(0.710, 0.408, 0.227);
     vec3 paperC = vec3(0.937, 0.902, 0.847);
@@ -44,7 +45,7 @@ const floorFrag = /* glsl */ `
     float d = length(vWorld.xz - uPool.xz);
     float pool = smoothstep(2.6 - uTight * 1.1, 0.15, d) * (0.55 + uTight * 0.25);
     col = mix(col, mix(copperC, paperC, 0.55), pool);
-    float fogZ = smoothstep(-18.0, 4.0, vWorld.z);
+    float fogZ = smoothstep(-30.0, 6.0, vWorld.z);
     col = mix(inkC, col, fogZ);
     gl_FragColor = vec4(col, 1.0);
   }
@@ -79,7 +80,7 @@ function Floor() {
 
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]}>
-      <planeGeometry args={[28, 44, 1, 1]} />
+      <planeGeometry args={[36, 90, 1, 1]} />
       <shaderMaterial
         ref={material}
         args={[{ uniforms, vertexShader: floorVert, fragmentShader: floorFrag }]}
@@ -156,18 +157,49 @@ function Lamp() {
   )
 }
 
+function NightSky() {
+  const uniforms = useMemo(
+    () => ({
+      uTop: { value: new Color(ink) },
+      uHorizon: { value: new Color("#1a1612") },
+    }),
+    [],
+  )
+  return (
+    <mesh frustumCulled={false}>
+      <sphereGeometry args={[80, 32, 16]} />
+      <shaderMaterial
+        side={2}
+        depthWrite={false}
+        uniforms={uniforms}
+        vertexShader={`
+          varying vec3 vPos;
+          void main() {
+            vPos = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `}
+        fragmentShader={`
+          varying vec3 vPos;
+          uniform vec3 uTop;
+          uniform vec3 uHorizon;
+          void main() {
+            float h = normalize(vPos).y;
+            vec3 col = mix(uHorizon, uTop, smoothstep(-0.1, 0.42, h));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `}
+      />
+    </mesh>
+  )
+}
+
 function Horizon() {
   return (
-    <group>
-      <mesh position={[-7.5, 0, -22]} scale={[1.4, 0.55, 1.2]} receiveShadow>
-        <sphereGeometry args={[4.2, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
-        <meshStandardMaterial color="#221e1a" roughness={0.95} />
-      </mesh>
-      <mesh position={[8.2, 0, -26]} scale={[1.2, 0.45, 1.3]} receiveShadow>
-        <sphereGeometry args={[3.6, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
-        <meshStandardMaterial color="#1c1814" roughness={0.95} />
-      </mesh>
-    </group>
+    <mesh position={[0, 0, -38]} scale={[5.2, 0.12, 1.4]} receiveShadow>
+      <sphereGeometry args={[8.0, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+      <meshStandardMaterial color="#1a1612" roughness={0.98} />
+    </mesh>
   )
 }
 
@@ -200,10 +232,11 @@ export function StoryCanvas() {
         gl.outputColorSpace = SRGBColorSpace
       }}
     >
-      <color attach="background" args={[ink]} />
-      <fog attach="fog" args={[ink, 10, 26]} />
-      <hemisphereLight args={["#b9b0a2", "#161310", 0.22]} />
-      <ambientLight intensity={0.06} color="#efe6d8" />
+      <color attach="background" args={["#1a1612"]} />
+      <fog attach="fog" args={["#1a1612", 10, 28]} />
+      <hemisphereLight args={["#b9b0a2", "#161310", 0.34]} />
+      <ambientLight intensity={0.1} color="#efe6d8" />
+      <NightSky />
       <Rig />
       <Floor />
       <Horizon />
