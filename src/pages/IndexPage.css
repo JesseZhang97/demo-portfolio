@@ -1,0 +1,128 @@
+.index {
+  min-height: 100svh;
+  padding: var(--margin);
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4rem;
+}
+
+.index-head {
+  max-width: 28rem;
+}
+
+.index-head .label {
+  margin-bottom: 1.25rem;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.index-title {
+  font-size: clamp(4.5rem, 16vw, 9rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 40, "WONK" 0, "opsz" 144;
+}
+
+.index-lede {
+  margin-top: 1.25rem;
+  max-width: 22rem;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+
+.index-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.index-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.index-link {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  grid-template-areas:
+    "num names state"
+    "num lede state";
+  column-gap: 1rem;
+  row-gap: 0.2rem;
+  align-items: baseline;
+  padding: 1.1rem 0;
+  text-decoration: none;
+  transition: color var(--cue) var(--ease);
+}
+
+.index-num {
+  grid-area: num;
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.index-names {
+  grid-area: names;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.1rem;
+  align-items: baseline;
+}
+
+.index-en {
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 30, "WONK" 0, "opsz" 72;
+  letter-spacing: -0.02em;
+}
+
+.index-zh {
+  font-size: var(--t-sm);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.index-lede-row {
+  grid-area: lede;
+  font-size: var(--t-xs);
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
+}
+
+.index-state {
+  grid-area: state;
+  font-size: var(--t-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+  justify-self: end;
+}
+
+.index-link:hover .index-en,
+.index-link:hover .index-state,
+.index-link:focus-visible .index-en {
+  color: var(--copper);
+}
+
+.index-link.is-structure {
+  opacity: 0.72;
+}
+
+.index-link.is-structure:hover,
+.index-link.is-structure:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .index-link {
+    grid-template-columns: 2.2rem 1fr;
+    grid-template-areas:
+      "num names"
+      "num lede"
+      "num state";
+  }
+
+  .index-state {
+    justify-self: start;
+    margin-top: 0.35rem;
+  }
+}

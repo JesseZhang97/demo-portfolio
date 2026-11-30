@@ -1,0 +1,123 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  touch-action: none;
+}
+
+.stage-canvas {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+}
+
+.stage-dom {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--margin);
+  pointer-events: none;
+}
+
+.stage-top,
+.stage-foot,
+.stage-word,
+.stage-top a {
+  pointer-events: auto;
+}
+
+.stage-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.stage-top a {
+  text-decoration: none;
+}
+
+.stage-top a:hover,
+.stage-top a:focus-visible {
+  color: var(--copper-soft);
+}
+
+.stage-zh,
+.stage-hint {
+  color: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+
+.stage-poster {
+  align-self: center;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-left: clamp(0px, 6vw, 7rem);
+  margin-top: -4vh;
+}
+
+.stage-word {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  color: var(--paper);
+  cursor: pointer;
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 55, "WONK" 0, "opsz" 144;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  transition:
+    color var(--cue) var(--ease),
+    transform var(--cue) var(--ease),
+    opacity var(--cue) var(--ease);
+}
+
+.stage-word:nth-child(2) {
+  margin-left: 0.28em;
+}
+
+.stage-word:nth-child(3) {
+  margin-left: 0.08em;
+}
+
+.stage-word.is-focus {
+  color: var(--copper-soft);
+  transform: translate3d(0, -0.04em, 0);
+}
+
+.stage-word.is-dim {
+  opacity: 0.38;
+}
+
+.stage-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: end;
+}
+
+.stage-rubric {
+  max-width: 16rem;
+  font-size: var(--t-sm);
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+
+@media (max-width: 700px) {
+  .stage-poster {
+    margin-left: 0;
+  }
+
+  .stage-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
