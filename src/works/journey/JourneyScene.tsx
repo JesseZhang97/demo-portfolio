@@ -9,7 +9,7 @@ const paper = "#efe6d8"
 const copper = "#b5683a"
 const ink = "#161310"
 
-const LIGHT: Record<
+export const LIGHT: Record<
   SeasonId,
   {
     sun: string
@@ -57,15 +57,15 @@ const LIGHT: Record<
     exposure: 1.16,
   },
   autumn: {
-    sun: "#d9a078",
-    fill: paper,
+    sun: "#e0ae88",
+    fill: "#efe6d8",
     hemi: "#efe6d8",
-    fog: "#1c1612",
-    ground: "#2c241c",
-    road: "#d9a078",
-    intensity: 54,
-    elevation: 3.2,
-    exposure: 1.28,
+    fog: "#4a382c",
+    ground: "#53402c",
+    road: "#e0ae88",
+    intensity: 68,
+    elevation: 3.6,
+    exposure: 1.46,
   },
 }
 
@@ -74,11 +74,11 @@ function Sky({ season }: { season: SeasonId }) {
   const uniforms = useMemo(
     () => ({
       uTop: { value: new Color(ink) },
-      uHorizon: { value: new Color(light.fill) },
+      uHorizon: { value: new Color(season === "autumn" ? "#c98456" : light.fill) },
       uSun: { value: new Color(light.sun) },
       uSunDir: { value: new Vector3(6.5, light.elevation - 0.4, -28).normalize() },
     }),
-    [light.fill, light.sun, light.elevation],
+    [season, light.fill, light.sun, light.elevation],
   )
   return (
     <mesh frustumCulled={false}>
@@ -86,6 +86,7 @@ function Sky({ season }: { season: SeasonId }) {
       <shaderMaterial
         side={2}
         depthWrite={false}
+        fog={false}
         uniforms={uniforms}
         vertexShader={`
           varying vec3 vPos;
@@ -103,12 +104,12 @@ function Sky({ season }: { season: SeasonId }) {
           void main() {
             vec3 dir = normalize(vPos);
             float h = dir.y;
-            vec3 mid = mix(uHorizon, uTop, 0.42);
-            vec3 col = mix(uHorizon, mid, smoothstep(-0.12, 0.18, h));
-            col = mix(col, uTop, smoothstep(0.12, 0.82, h));
-            float glow = pow(max(0.0, dot(dir, uSunDir)), 28.0);
-            float haze = pow(max(0.0, dot(dir, uSunDir)), 4.0);
-            col = mix(col, mix(uSun, uHorizon, 0.35), glow * 0.7 + haze * 0.16);
+            vec3 mid = mix(uHorizon, uTop, 0.28);
+            vec3 col = mix(uHorizon, mid, smoothstep(-0.22, 0.2, h));
+            col = mix(col, uTop, smoothstep(0.06, 0.95, h));
+            float glow = pow(max(0.0, dot(dir, uSunDir)), 16.0);
+            float haze = pow(max(0.0, dot(dir, uSunDir)), 3.0);
+            col = mix(col, mix(uSun, uHorizon, 0.28), glow * 0.85 + haze * 0.28);
             gl_FragColor = vec4(col, 1.0);
           }
         `}
@@ -122,7 +123,7 @@ function SunDisc({ season }: { season: SeasonId }) {
   return (
     <mesh position={[6.5, light.elevation - 0.4, -28]}>
       <sphereGeometry args={[1.15, 24, 24]} />
-      <meshBasicMaterial color={light.sun} />
+      <meshBasicMaterial color={light.sun} fog={false} />
     </mesh>
   )
 }
@@ -230,8 +231,8 @@ export function JourneyScene({
     <group>
       <Sky season={season} />
       <SunDisc season={season} />
-      <hemisphereLight args={[light.hemi, ink, season === "autumn" ? 0.72 : 0.5]} />
-      <ambientLight intensity={season === "autumn" ? 0.36 : 0.2} color={paper} />
+      <hemisphereLight args={[light.hemi, light.ground, season === "autumn" ? 1.05 : 0.5]} />
+      <ambientLight intensity={season === "autumn" ? 0.58 : 0.2} color={paper} />
       <spotLight
         ref={sun}
         position={[5, light.elevation, 3]}
@@ -244,14 +245,14 @@ export function JourneyScene({
         distance={40}
         decay={1.4}
       />
-      <spotLight position={[-5, 3, 2]} angle={0.9} penumbra={1} intensity={10} color={light.fill} />
+      <spotLight position={[-5, 3, 2]} angle={0.9} penumbra={1} intensity={season === "autumn" ? 18 : 10} color={light.fill} />
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.04, -28]} receiveShadow>
         <planeGeometry args={[90, 100]} />
         <meshStandardMaterial color={light.ground} roughness={0.95} metalness={0.03} />
       </mesh>
       <Hills seed={seasonSeed(season, year)} color={light.ground} />
       <mesh geometry={shoulder} receiveShadow>
-        <meshStandardMaterial color="#3d342c" roughness={0.8} />
+        <meshStandardMaterial color={season === "autumn" ? "#6a5340" : "#3d342c"} roughness={0.8} />
       </mesh>
       <mesh geometry={bed} position={[0, 0.02, 0]} receiveShadow>
         <meshStandardMaterial color={light.road} roughness={0.55} metalness={0.18} />

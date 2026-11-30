@@ -7,6 +7,7 @@ import {
   MathUtils,
   Mesh,
   MeshStandardMaterial,
+  ShaderMaterial,
   QuadraticBezierCurve3,
   TubeGeometry,
   Vector2,
@@ -178,6 +179,13 @@ function Kettle() {
     )
     return new TubeGeometry(curve, 24, 0.014, 10, false)
   }, [])
+  const streamUniforms = useMemo(
+    () => ({
+      uColor: { value: new Color("#e4c4a0") },
+      uOpacity: { value: 0.7 },
+    }),
+    [],
+  )
 
   useFrame(() => {
     const p = getBrew()
@@ -190,12 +198,12 @@ function Kettle() {
     // Lift and step in so the spout stays above the rim while pouring.
     // A low tip makes any aim at the bed cross the right wall of the cone.
     const lift = Math.max(enter, pouring) * (1 - retreat * 0.85)
-    const x = MathUtils.lerp(0.92, 0.50, lift)
-    const y = MathUtils.lerp(1.22, 1.48, lift) - retreat * 0.05
+    const x = MathUtils.lerp(0.92, 0.42, lift)
+    const y = MathUtils.lerp(1.22, 1.52, lift) - retreat * 0.05
     group.current.visible = retreat < 0.97
     group.current.position.set(x, y, 0.04)
     // After the inner Y flip, +Z tilt lowers the spout toward the dripper.
-    group.current.rotation.z = pouring * 0.28
+    group.current.rotation.z = pouring * 0.22
 
     if (stream.current) {
       const on = pouring
@@ -208,22 +216,25 @@ function Kettle() {
         space?.updateMatrixWorld(true)
         tipHold.set(0.42, 0.06, 0)
         space?.localToWorld(tipHold)
-        mouthHold.set(0, 1.06, 0)
+        // Aim through the opening centre, just below the rim, not the bed.
+        // A bed target lets the column still cross the right rim on the way down.
+        mouthHold.set(-0.11, 1.23, 0)
         group.current.parent?.localToWorld(mouthHold)
-        midHold.lerpVectors(tipHold, mouthHold, 0.55)
-        midHold.y -= 0.045 * Math.min(1, on)
+        midHold.lerpVectors(tipHold, mouthHold, 0.42)
+        midHold.x -= 0.08 * Math.min(1, on)
+        midHold.y -= 0.09 * Math.min(1, on)
         space?.worldToLocal(tipHold)
         space?.worldToLocal(mouthHold)
         space?.worldToLocal(midHold)
         pourCurve.v0.copy(tipHold)
         pourCurve.v1.copy(midHold)
         pourCurve.v2.copy(mouthHold)
-        const next = new TubeGeometry(pourCurve, 24, 0.0055, 8, false)
+        const next = new TubeGeometry(pourCurve, 36, 0.0048, 12, false)
         const prev = stream.current.geometry
         stream.current.geometry = next
         prev.dispose()
-        const mat = stream.current.material as MeshStandardMaterial
-        mat.opacity = 0.58 + on * 0.35
+        const mat = stream.current.material as ShaderMaterial
+        if (mat.uniforms?.uOpacity) mat.uniforms.uOpacity.value = 0.42 + on * 0.28
       }
     }
   })
@@ -242,12 +253,35 @@ function Kettle() {
           <meshStandardMaterial color={copper} roughness={0.3} metalness={0.78} />
         </mesh>
         <mesh ref={stream} visible={false} frustumCulled={false}>
-          <meshStandardMaterial
-            color="#d9a078"
+          <shaderMaterial
             transparent
-            opacity={0.7}
-            roughness={0.18}
             depthWrite={false}
+            uniforms={streamUniforms}
+            vertexShader={`
+              varying vec2 vUv;
+              varying vec3 vN;
+              varying vec3 vV;
+              void main() {
+                vUv = uv;
+                vec4 w = modelMatrix * vec4(position, 1.0);
+                vN = normalize(mat3(modelMatrix) * normal);
+                vV = cameraPosition - w.xyz;
+                gl_Position = projectionMatrix * viewMatrix * w;
+              }
+            `}
+            fragmentShader={`
+              varying vec2 vUv;
+              varying vec3 vN;
+              varying vec3 vV;
+              uniform vec3 uColor;
+              uniform float uOpacity;
+              void main() {
+                float edge = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.35);
+                float along = smoothstep(0.0, 0.1, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+                float soft = mix(0.55, 1.0, 1.0 - edge);
+                gl_FragColor = vec4(uColor, uOpacity * along * soft);
+              }
+            `}
           />
         </mesh>
       </group>

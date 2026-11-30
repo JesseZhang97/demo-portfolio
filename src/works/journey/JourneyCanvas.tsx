@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber"
 import { ACESFilmicToneMapping, SRGBColorSpace } from "three"
-import { JourneyScene } from "./JourneyScene"
+import { JourneyScene, LIGHT } from "./JourneyScene"
 import type { SeasonId } from "./seasons"
 
 export function JourneyCanvas({
@@ -21,12 +21,12 @@ export function JourneyCanvas({
       camera={{ fov: 30, position: [1.2, 1.9, 9], near: 0.1, far: 80 }}
       onCreated={({ gl }) => {
         gl.toneMapping = ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.22
+        gl.toneMappingExposure = LIGHT[season].exposure
         gl.outputColorSpace = SRGBColorSpace
       }}
     >
-      <color attach="background" args={["#161310"]} />
-      <fog attach="fog" args={["#1c1612", 14, 58]} />
+      <color attach="background" args={[LIGHT[season].fog]} />
+      <fog attach="fog" args={[LIGHT[season].fog, 16, 72]} />
       <JourneyScene season={season} year={year} reducedMotion={reducedMotion} />
     </Canvas>
   )

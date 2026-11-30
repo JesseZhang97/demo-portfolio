@@ -40,8 +40,8 @@ const wallFragment = /* glsl */ `
     float d = length(vWorld.xy - uWash.xy);
     float wash = exp(-d * d * 0.09) * uWash.z;
     float foot = exp(-h * h * 0.16);
-    float footAmt = foot * 0.65 * mix(0.08, 1.0, clamp(wash * 2.2 + (1.0 - uHold) * 0.92, 0.0, 1.0));
-    col = mix(col, mix(uInk2, uCopper, 0.2), footAmt);
+    float footAmt = foot * 0.55 * mix(0.12, 1.0, clamp(wash * 2.2 + (1.0 - uHold) * 0.75, 0.0, 1.0));
+    col = mix(col, mix(uInk2, uCopper, 0.18), footAmt);
     col = mix(col, mix(uPaper, uCopper, 0.48), wash * 1.15);
     float grain = hash(floor(gl_FragCoord.xy));
     col += (grain - 0.5) * 0.018;
@@ -61,7 +61,7 @@ const coveVertex = /* glsl */ `
     float wallZ = -12.0;
     vec3 p = vec3(
       position.x,
-      radius * (1.0 - cos(theta)) - 0.03,
+      radius * (1.0 - cos(theta)),
       wallZ + radius * (1.0 - sin(theta))
     );
     vec4 world = modelMatrix * vec4(p, 1.0);
@@ -94,8 +94,8 @@ const coveFragment = /* glsl */ `
     float d = length(vWorld.xy - uWash.xy);
     float wash = exp(-d * d * 0.09) * uWash.z;
     float foot = exp(-h * h * 0.16);
-    float footAmt = foot * 0.65 * mix(0.08, 1.0, clamp(wash * 2.2 + (1.0 - uHold) * 0.92, 0.0, 1.0));
-    col = mix(col, mix(uInk2, uCopper, 0.2), footAmt);
+    float footAmt = foot * 0.55 * mix(0.12, 1.0, clamp(wash * 2.2 + (1.0 - uHold) * 0.75, 0.0, 1.0));
+    col = mix(col, mix(uInk2, uCopper, 0.18), footAmt);
     col = mix(col, mix(uPaper, uCopper, 0.48), wash * 1.15);
     float grain = hash(floor(gl_FragCoord.xy));
     col += (grain - 0.5) * 0.018;

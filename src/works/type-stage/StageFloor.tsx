@@ -54,17 +54,19 @@ const fragment = /* glsl */ `
     float grain = texture2D(uGrain, vWorld.xz * 0.18).r;
 
     vec3 base = mix(mix(uInk, uInk2, 0.58), mix(uInk2, uCopper, 0.1), 0.2 + grain * 0.08);
-    float fadeBack = smoothstep(-6.6, 0.8, vWorld.z);
-    lineAmt *= fadeBack;
+    float fadeBack = smoothstep(-9.0, 3.2, vWorld.z);
+    float lineFade = smoothstep(-4.2, 2.0, vWorld.z);
+    lineAmt *= lineFade;
     base = mix(base, mix(uPaper, uCopper, 0.32), pool * 0.78);
     vec3 col = mix(base, mix(uPaper, uCopper, 0.4), lineAmt * (0.13 + pool * 0.75));
     col = mix(col, mix(uPaper, uCopper, 0.22), apron * 0.2);
-    float joinWarmth = mix(0.65, mix(0.08, 0.5, smoothstep(0.04, 0.35, pool)), uHold);
-    vec3 join = mix(uInk2, mix(uInk2, uCopper, 0.2), joinWarmth);
+    // Far floor must match the cyclorama foot, especially in the dark during hold.
+    float joinWarmth = mix(0.55, 0.08, uHold) * mix(0.35, 1.0, fadeBack);
+    vec3 join = mix(uInk2, mix(uInk2, uCopper, 0.18), joinWarmth);
     col = mix(join, col, fadeBack);
     float wallWash = exp(-dot(vWorld.xy - uWash.xy, vWorld.xy - uWash.xy) * 0.09) * uWash.z;
-    col = mix(col, mix(uPaper, uCopper, 0.48), wallWash * 1.15 * (1.0 - fadeBack));
-    col += (grain - 0.5) * 0.03;
+    col = mix(col, mix(uPaper, uCopper, 0.48), wallWash * 1.15 * (1.0 - fadeBack * 0.55));
+    col += (grain - 0.5) * 0.03 * fadeBack;
     col *= mix(mix(0.78, 1.0, radial), 1.0, 1.0 - fadeBack);
     col *= 0.1 + 0.9 * uEnter;
     gl_FragColor = vec4(col, 1.0);
